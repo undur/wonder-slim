@@ -10,3 +10,6 @@ dist
 
 # Private review notes (name private consumer projects — do not commit)
 /docs/review-2026-07/
+
+# Claude Code local state and settings
+/.claude/

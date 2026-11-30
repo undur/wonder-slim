@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A template edit reaches every language in development**
+  With caching off, WebObjects re-reads an edited template for only one language's definition of a component: the
+  first rendered after the edit. A browser asking for another language kept the old template until a restart, while a
+  request without languages (a script, an agent) saw the new one. Every definition now reads the template anew.
+  (#220)
+
 ## 2026-11-17 (8.1.4)
 
 - **On the released ng-objects 0.1.7**

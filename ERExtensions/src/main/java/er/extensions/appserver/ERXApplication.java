@@ -65,6 +65,7 @@ import er.extensions.foundation.ERXConfigurationManager;
 import er.extensions.foundation.ERXExceptionUtilities;
 import er.extensions.foundation.ERXProperties;
 import er.extensions.foundation.ERXThreadStorage;
+import er.extensions.internal.ERXChangedTemplates;
 import er.extensions.internal.ERXStaleComponentDefinitions;
 import er.extensions.logging.ERXConsoleLoggingBackend;
 import er.extensions.logging.ERXEarlyOutput;
@@ -699,12 +700,12 @@ public abstract class ERXApplication extends ERXAjaxApplication {
 	 * <li>when isCachingEnabled is ON, and you have a new browser language that
 	 * hasn't been seen so far, the component gets re-read from the disk, which
 	 * can wreak havoc if you overwrite your html/wod with a new version.
-	 * <li>when caching enabled is OFF, and you make a change, you only see the
-	 * change in the first browser that touches the page. You need to re-save if
-	 * you want it seen in the second one.
 	 * </ul>
-	 * 
+	 *
 	 * You need to set <code>er.extensions.ERXApplication.fixCachingEnabled=false</code> if you don't want it to load.
+	 *
+	 * In development with caching off, an edited template is otherwise seen only by the first language's definition of
+	 * a component to render; every definition reads it anew instead, see ERXChangedTemplates.
 	 * 
 	 * @author ak
 	 */
@@ -730,6 +731,12 @@ public abstract class ERXApplication extends ERXAjaxApplication {
 			}
 
 			return refreshedDefinition;
+		}
+
+		// A template edit is seen by only one language's definition of a component, see ERXChangedTemplates
+		if (isDevelopmentMode() && !isCachingEnabled() && ERXChangedTemplates.hasChanged(definition)) {
+			ERXChangedTemplates.forget(this, componentName);
+			return super._componentDefinition(componentName, languages);
 		}
 
 		return definition;
