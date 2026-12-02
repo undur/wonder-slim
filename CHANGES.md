@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026-12-02 (8.1.5)
 
 - **Direct actions and routes that don't use the session don't wait for it**
   A direct action or route request carrying a session cookie restored the session at its end, to keep it alive,
