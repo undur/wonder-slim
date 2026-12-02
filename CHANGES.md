@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 2026-12-02 (8.1.5)
 
 - **Direct actions and routes that don't use the session don't wait for it**
