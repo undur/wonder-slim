@@ -1,10 +1,13 @@
 package er.extensions.routes;
 
 import com.webobjects.appserver.WOApplication;
+import com.webobjects.appserver.WOContext;
 import com.webobjects.appserver.WODynamicURL;
 import com.webobjects.appserver.WORequest;
 import com.webobjects.appserver._private.WODirectActionRequestHandler;
 import com.webobjects.foundation.NSArray;
+
+import er.extensions.appserver.ERXWOContext;
 
 /**
  * The request handler behind {@link ERXShortURLs#ROUTE_KEY}: hands the request to the application's router through
@@ -29,6 +32,19 @@ public class RouteRequestHandler extends WODirectActionRequestHandler {
 	@Override
 	public NSArray<String> getRequestHandlerPathForRequest( final WORequest request ) {
 		return NSArray.emptyArray();
+	}
+
+	/**
+	 * Called once the route's action is done, just before the session the request used is checked back in: a session
+	 * the request carries but didn't use is kept alive without a check-out (#90). See {@link ERXWOContext#_actionDidFinish()}.
+	 */
+	@Override
+	public void _putComponentsToSleepInContext( final WOContext context ) {
+		if( context instanceof ERXWOContext erxContext ) {
+			erxContext._actionDidFinish();
+		}
+
+		super._putComponentsToSleepInContext( context );
 	}
 
 	/**

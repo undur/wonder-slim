@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Direct actions and routes that don't use the session don't wait for it**
+  A direct action or route request carrying a session cookie restored the session at its end, to keep it alive,
+  which checked it out: it waited for any other request of the same browser holding the session, although it never
+  used it. A page loading many route-served images or documents had them served one at a time. Now a session the
+  request carries but doesn't use is kept alive without checking it out, so such requests run in parallel, and their
+  responses are no longer made uncacheable by the session cookie. A request that uses the session checks it out and
+  waits its turn, as always. With a session store other than WebObjects' own, sessions are restored as before. (#90)
+
 - **A template edit reaches every language in development**
   With caching off, WebObjects re-reads an edited template for only one language's definition of a component: the
   first rendered after the edit. A browser asking for another language kept the old template until a restart, while a

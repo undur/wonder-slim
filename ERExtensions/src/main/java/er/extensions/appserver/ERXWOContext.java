@@ -12,6 +12,7 @@ import er.extensions.ERXP;
 import er.extensions.appserver.ajax.ERXAjaxContext;
 import er.extensions.foundation.ERXProperties;
 import er.extensions.foundation.ERXThreadStorage;
+import er.extensions.internal.ERXSessionKeepAlive;
 
 public class ERXWOContext extends ERXAjaxContext {
 
@@ -62,10 +63,32 @@ public class ERXWOContext extends ERXAjaxContext {
 	 * session. We restore it here (see {@link #existingSession()}), which checks it out, and the request handler checks
 	 * it back in at the end of the request as it does any session the request used. So asking hasSession() isn't free,
 	 * and it keeps the session alive.
+	 *
+	 * Once the action is done ({@link #_actionDidFinish()}), this answers WO's question, whether a session is checked
+	 * out to this context, as the request handler asks only to check that session back in.
 	 */
 	@Override
 	public boolean hasSession() {
-		return super.hasSession() || existingSession() != null; 
+		return super.hasSession() || (!_sessionKeptAlive && existingSession() != null);
+	}
+
+	/**
+	 * Set when the action is done and the session it carries, if it didn't use it, has been kept alive without a
+	 * check-out (see {@link #_actionDidFinish()})
+	 */
+	private boolean _sessionKeptAlive;
+
+	/**
+	 * Called by the direct action and route request handlers when the action is done and its response generated, just
+	 * before they check in the session the request used. A session the request carries but didn't use is kept alive
+	 * without checking it out, so the request doesn't wait for another request holding it (#90), and hasSession()
+	 * stops restoring it. A session the request used is checked in as always. If the session can't be kept alive
+	 * that way, it's restored and checked in as before.
+	 */
+	public void _actionDidFinish() {
+		if (!super.hasSession() && ERXSessionKeepAlive.touch(_requestSessionID())) {
+			_sessionKeptAlive = true;
+		}
 	}
 
 	/**

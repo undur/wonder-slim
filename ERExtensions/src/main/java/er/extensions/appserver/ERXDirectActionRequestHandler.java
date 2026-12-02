@@ -1,6 +1,7 @@
 package er.extensions.appserver;
 
 import com.webobjects.appserver.WOApplication;
+import com.webobjects.appserver.WOContext;
 import com.webobjects.appserver.WORequest;
 import com.webobjects.appserver.WOResponse;
 import com.webobjects.appserver._private.WODirectActionRequestHandler;
@@ -63,5 +64,18 @@ public class ERXDirectActionRequestHandler extends WODirectActionRequestHandler 
 		}
 
 		return response;
+	}
+
+	/**
+	 * Called once the action is done, just before the session the request used is checked back in: a session the
+	 * request carries but didn't use is kept alive without a check-out (#90). See {@link ERXWOContext#_actionDidFinish()}.
+	 */
+	@Override
+	public void _putComponentsToSleepInContext(WOContext context) {
+		if (context instanceof ERXWOContext erxContext) {
+			erxContext._actionDidFinish();
+		}
+
+		super._putComponentsToSleepInContext(context);
 	}
 }
