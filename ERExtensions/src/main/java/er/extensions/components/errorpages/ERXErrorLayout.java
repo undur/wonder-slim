@@ -2,6 +2,7 @@ package er.extensions.components.errorpages;
 
 import com.webobjects.appserver.WOContext;
 
+import er.extensions.appserver.ERXApplication;
 import er.extensions.components.ERXStatelessComponent;
 
 /**
@@ -28,5 +29,19 @@ public class ERXErrorLayout extends ERXStatelessComponent {
 
 	public String heading() {
 		return stringValueForBinding( "heading", "Something went wrong" );
+	}
+
+	/**
+	 * @return The hákarl shown in development, in place of the icon (see ERXHakarl); null for the icon
+	 */
+	public String mood() {
+		return stringValueForBinding( "mood" );
+	}
+
+	/**
+	 * @return true to show the hákarl: in development, when the page names a mood. The application's users see the icon.
+	 */
+	public boolean showsHakarl() {
+		return mood() != null && ERXApplication.isDevelopmentModeSafe();
 	}
 }

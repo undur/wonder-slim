@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wodefinitions>
+	<wo class="ERXHakarl" content="forbidden" unknownAttributes="passthrough">
+
+		<doc><![CDATA[Hákarl, wonder-slim's mark (the Greenland shark, cured into hákarl), drawn inline in one of its moods. For pages a developer sees: it renders nothing outside development.
+
+```html
+<wo:ERXHakarl mood="lost" class="shark" />
+```
+
+The drawings are the SVG files in ERExtensions' `hakarl/` web server resources, inlined so the page doesn't depend on another request. Every other attribute is rendered on the `<svg>` tag (`class`, `style`, `width` …).]]></doc>
+
+		<binding name="mood" required="true">
+			<pull><type>java.lang.String</type></pull>
+			<doc>The drawing: the mark (`mark`, `mark-on-dark`, `mono`, `badge`, `head`) or a mood: `welcome`, `skal` (success), `circling` (loading), `curing` (warning), `barnacled` (deprecated), `startled` (unexpected), `hooked` (validation error), `reek` (error), `belly-up` (fatal error), `lost` (not found), `guarding` (forbidden), `frozen` (maintenance), `deep` (expired).</doc>
+		</binding>
+
+	</wo>
+</wodefinitions>

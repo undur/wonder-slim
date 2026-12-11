@@ -4,5 +4,6 @@
 
 		<binding name="title"/>
 		<binding name="heading"/>
+		<binding name="mood"/>
 	</wo>
 </wodefinitions>

@@ -24,5 +24,10 @@ It's self-contained (inline CSS and icon, no resources or scripts), so it render
 			<doc>The card's heading.</doc>
 		</binding>
 
+		<binding name="mood">
+			<pull><type>java.lang.String</type></pull>
+			<doc>In development, the hákarl shown in place of the icon, one of `ERXHakarl`'s moods (`reek`, `lost`, `deep` …). The application's users always see the icon.</doc>
+		</binding>
+
 	</wo>
 </wodefinitions>

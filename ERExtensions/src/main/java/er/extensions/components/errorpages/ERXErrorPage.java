@@ -19,6 +19,11 @@ public class ERXErrorPage extends ERXNonSynchronizingComponent {
 
 	private String _message;
 
+	/**
+	 * The hákarl shown in development, see {@link ERXErrorLayout}
+	 */
+	private String _mood;
+
 	public ERXErrorPage( WOContext context ) {
 		super( context );
 	}
@@ -29,11 +34,29 @@ public class ERXErrorPage extends ERXNonSynchronizingComponent {
 	 * @return A response showing the message on the error page, with the given status
 	 */
 	public static WOResponse errorWithMessageAndStatusCode( String message, WOContext context, int status ) {
+		return response( message, context, status, moodForStatus( status ) );
+	}
+
+	private static WOResponse response( String message, WOContext context, int status, String mood ) {
 		ERXErrorPage nextPage = (ERXErrorPage)WOApplication.application().pageWithName( ERXErrorPage.class.getSimpleName(), context );
 		nextPage.setMessage( message );
+		nextPage._mood = mood;
 		WOResponse r = nextPage.generateResponse();
 		r.setStatus( status );
 		return r;
+	}
+
+	/**
+	 * @return The hákarl for an error with the given HTTP status: lost for 404, guarding for 403, frozen for 503, belly-up for
+	 *         another server error, the reek for anything else
+	 */
+	private static String moodForStatus( int status ) {
+		return switch( status ) {
+			case 404 -> "lost";
+			case 403 -> "guarding";
+			case 503 -> "frozen";
+			default -> status >= 500 ? "belly-up" : "reek";
+		};
 	}
 
 	/**
@@ -44,7 +67,7 @@ public class ERXErrorPage extends ERXNonSynchronizingComponent {
 	public static WOResponse handleSessionRestorationErrorInContext( WOContext context ) {
 		int sessionTimeoutInMinutes = WOApplication.application().sessionTimeOut().intValue() / 60;
 		String s = "Your session has expired. Sessions end after " + sessionTimeoutInMinutes + " minutes without activity.";
-		return errorWithMessageAndStatusCode( s, context, 403 );
+		return response( s, context, 403, "deep" );
 	}
 
 	/**
@@ -52,6 +75,13 @@ public class ERXErrorPage extends ERXNonSynchronizingComponent {
 	 */
 	public String message() {
 		return _message;
+	}
+
+	/**
+	 * @return The hákarl shown in development
+	 */
+	public String mood() {
+		return _mood;
 	}
 
 	private void setMessage( String value ) {

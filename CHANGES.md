@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Hákarl, in development**
+  wonder-slim has a mark: hákarl, the Greenland shark, cured into hákarl. In development, the welcome and route
+  not found pages, the exception page and the error pages show it in a mood fitting the page (lost, belly up, frozen,
+  asleep in the deep …), where the application's users see the pages as before. `<wo:ERXHakarl mood="…" />` draws
+  it on pages of your own, in development. The drawings are in ERExtensions' `hakarl/` web server resources.
+
 ## 2026-12-02 (8.1.5)
 
 - **Direct actions and routes that don't use the session don't wait for it**

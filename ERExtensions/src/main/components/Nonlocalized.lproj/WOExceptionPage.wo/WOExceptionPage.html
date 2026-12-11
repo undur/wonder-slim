@@ -168,6 +168,18 @@
 				margin-bottom: 22px;
 			}
 
+			.exception-header .hakarl {
+				flex: none;
+				width: 96px;
+				height: auto;
+				margin: -8px 4px -8px -8px;
+			}
+
+			.exception-header .exception-summary {
+				flex: 1;
+				min-width: 0;
+			}
+
 			.exception-type {
 				font-size: 20px;
 				font-weight: 600;
@@ -460,7 +472,8 @@
 		<div class="container">
 
 			<div class="exception-header">
-				<div>
+				<wo:ERXHakarl mood="belly-up" class="hakarl" />
+				<div class="exception-summary">
 					<div class="exception-type">
 						<wo:str value="$exceptionParser.typeException" /><wo:if condition="$exception.cause"> <span class="exception-cause">(<wo:str value="$exception.cause" />)</span></wo:if>
 					</div>

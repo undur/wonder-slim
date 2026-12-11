@@ -63,10 +63,10 @@ public class ERXAdminLayout extends ERXStatelessComponent {
 	}
 
 	/**
-	 * @return The URL of wonder-slim's mark, hákarl (the Greenland shark), drawn for the dark sidebar
+	 * @return The URL of wonder-slim's mark, hákarl (the Greenland shark), drawn for the dark sidebar (ERExtensions' hakarl/, with the moods)
 	 */
 	public String logoURL() {
-		return WOApplication.application().resourceManager().urlForResourceNamed( "admin/hakarl.svg", "ERControl", null, context().request() );
+		return WOApplication.application().resourceManager().urlForResourceNamed( "hakarl/mark-on-dark.svg", "ERExtensions", null, context().request() );
 	}
 
 	public String applicationName() {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<wodefinitions>
+	<wo class="ERXHakarl" wocomponentcontent="false">
+		<binding name="mood" required="YES" defaults="mark,mark-on-dark,mono,badge,head,welcome,skal,circling,curing,barnacled,startled,hooked,reek,belly-up,lost,guarding,frozen,deep"/>
+	</wo>
+</wodefinitions>
