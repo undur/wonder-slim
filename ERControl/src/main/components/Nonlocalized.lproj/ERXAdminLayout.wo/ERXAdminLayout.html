@@ -10,7 +10,7 @@
 	<body>
 		<div class="page">
 			<aside class="navbar navbar-vertical">
-				<span class="navbar-brand"><wo:str value="$applicationName" /><small><wo:str value="$instanceDescription" /> &middot; <wo:str value="$modeDescription" /></small></span>
+				<span class="navbar-brand"><wo:element elementName="img" class="navbar-logo" src="$logoURL" alt="" /><span class="navbar-brand-text"><wo:str value="$applicationName" /><small><wo:str value="$instanceDescription" /> &middot; <wo:str value="$modeDescription" /></small></span></span>
 				<wo:repetition list="$categories" item="$currentCategory">
 					<div class="nav-category"><wo:str value="$currentCategory.title" /></div>
 					<ul class="navbar-nav">
