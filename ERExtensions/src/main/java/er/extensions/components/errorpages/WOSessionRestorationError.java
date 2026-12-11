@@ -22,6 +22,13 @@ public class WOSessionRestorationError extends WOComponent {
 		super(aContext);
 	}
 
+	/**
+	 * @return The URL of the application's front page, where the page's button leads
+	 */
+	public String frontPageURL() {
+		return ERXErrorLayout.frontPageURL( context() );
+	}
+
 	@Override
 	public boolean isEventLoggingEnabled() {
 		return false;

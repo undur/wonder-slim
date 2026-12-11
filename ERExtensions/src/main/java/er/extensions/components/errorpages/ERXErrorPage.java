@@ -29,6 +29,13 @@ public class ERXErrorPage extends ERXNonSynchronizingComponent {
 	}
 
 	/**
+	 * @return The URL of the application's front page, where the page's button leads
+	 */
+	public String frontPageURL() {
+		return ERXErrorLayout.frontPageURL( context() );
+	}
+
+	/**
 	 * @param message The message to show, as HTML (see the class documentation)
 	 * @param status The response's HTTP status
 	 * @return A response showing the message on the error page, with the given status

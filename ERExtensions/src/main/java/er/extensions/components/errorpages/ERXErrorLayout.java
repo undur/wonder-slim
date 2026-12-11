@@ -4,6 +4,7 @@ import com.webobjects.appserver.WOContext;
 
 import er.extensions.appserver.ERXApplication;
 import er.extensions.components.ERXStatelessComponent;
+import er.extensions.routing.ERXRouter;
 
 /**
  * The shared skeleton of the framework's user-facing error pages (session expired, page no longer
@@ -29,6 +30,14 @@ public class ERXErrorLayout extends ERXStatelessComponent {
 
 	public String heading() {
 		return stringValueForBinding( "heading", "Something went wrong" );
+	}
+
+	/**
+	 * @return The URL of the application's front page, its / route, for the error pages' way back. In an application whose
+	 *         default request handler is the direct action handler, that's the default action.
+	 */
+	public static String frontPageURL( WOContext context ) {
+		return ERXRouter.url( "/", context );
 	}
 
 	/**

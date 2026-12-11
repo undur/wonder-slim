@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.webobjects.appserver.WOContext;
 import com.webobjects.appserver.WOActionResults;
 import com.webobjects.appserver.WOApplication;
 import com.webobjects.appserver.WORequest;
@@ -187,6 +188,15 @@ public class ERXRouter {
 	public static ERXRouter defaultRouter() {
 		final ERXRouter declaring = RouteDeclarations.DECLARING.get();
 		return declaring != null ? declaring : declarations().router();
+	}
+
+	/**
+	 * @param path A path, encoded, starting with a slash ({@code /}, {@code /about})
+	 * @return The path's URL, made as route links are: short or with the adaptor prefix, beneath the base path. For a path
+	 *         rather than a declared route, such as the application's front page.
+	 */
+	public static String url( final String path, final WOContext context ) {
+		return RouteURLs.url( path, null, context );
 	}
 
 	/**

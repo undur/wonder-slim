@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The error pages lead back to the front page**
+  The button on the error page and on the pages for an expired session, an expired page and a session that couldn't be
+  created links to the application's front page, `/`, where it linked to the default direct action. In a routed
+  application that action renders `Main`, which it may not have. `ERXRouter.url( path, context )` gives the URL of a
+  path, made as route links are, and `ERXErrorLayout.frontPageURL( context )` that of the front page, for error pages of
+  your own.
+
 - **Hákarl, in development**
   wonder-slim has a mark: hákarl, the Greenland shark, cured into hákarl. In development, the welcome and route
   not found pages, the exception page and the error pages show it in a mood fitting the page (lost, belly up, frozen,
