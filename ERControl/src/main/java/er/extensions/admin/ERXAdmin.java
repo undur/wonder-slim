@@ -61,7 +61,7 @@ public final class ERXAdmin {
 			page( "log", "Log", "The tail of what this instance has logged, from an in-memory ring buffer.", ERXAdminLogPage.class ),
 			page( "routes", "Routes", "The application's routes, in the order they're tried. Open one to see what applies to it.", ERXAdminRoutesPage.class ),
 			page( "configuration", "Configuration", "The plugins in the order they run, the sources of properties in the order they're applied, and every property with the source it came from.", ERXAdminConfigurationPage.class ),
-			page( "bundles", "Bundles", "The application's main bundle and the frameworks loaded alongside it.", ERXAdminBundlesPage.class ) );
+			page( "bundles", "Bundles", "The application's main bundle, the frameworks loaded alongside it, and the classpath.", ERXAdminBundlesPage.class ) );
 
 	private static Page page( final String name, final String title, final String description, final Class<? extends WOComponent> component ) {
 		return new Page( ERXControlPages.FRAMEWORK_CATEGORY, name, title, description, component );
