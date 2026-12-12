@@ -219,7 +219,15 @@ public class ERXResponseRewriter {
 			contextID = "none";
 		}
 		if (pageInfo != null && !ERXAjaxApplication.isAjaxRequest(context.request()) && !contextID.equals(pageInfo.objectForKey(ERXResponseRewriter.ORIGINAL_CONTEXT_ID_KEY))) {
-			pageInfo = null;
+			if ("none".equals(pageInfo.objectForKey(ERXResponseRewriter.ORIGINAL_CONTEXT_ID_KEY))) {
+				// The context got its ID partway through this render (a page rendered by a direct action gets one when it
+				// first makes a component action URL): the same render, so it keeps what was recorded, under the ID it has now
+				pageInfo.setObjectForKey(contextID, ERXResponseRewriter.ORIGINAL_CONTEXT_ID_KEY);
+			}
+			else {
+				// The page rendered again in a later request: it starts afresh
+				pageInfo = null;
+			}
 		}
 		if (pageInfo == null) {
 			pageInfo = new NSMutableDictionary<>();

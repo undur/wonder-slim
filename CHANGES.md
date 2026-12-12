@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **A script or stylesheet added to a page's head before its context has an ID is added once**
+  A page whose context has no ID yet, as one rendered by a direct action until it first makes a component action URL,
+  lost the record of what had been added to its head when it got one: a resource added before (`ajaxslim.js`, by
+  `AjaxBusySpinner`) was added again after (by `AjaxUpdateContainer`), so AjaxSlim initialised twice. (#222)
+
 - **The error pages lead back to the front page**
   The button on the error page and on the pages for an expired session, an expired page and a session that couldn't be
   created links to the application's front page, `/`, where it linked to the default direct action. In a routed
