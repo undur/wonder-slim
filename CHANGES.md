@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Idiomorph 0.8.0 in Ajax**
+  The `Ajax` framework's containers that morph (`morph="$true"`) use Idiomorph 0.8.0, as AjaxSlim's do, where they used
+  0.7.4. It logs a warning in the browser's console when a morph meets duplicate ids.
+
 - **A script or stylesheet added to a page's head before its context has an ID is added once**
   A page whose context has no ID yet, as one rendered by a direct action until it first makes a component action URL,
   lost the record of what had been added to its head when it got one: a resource added before (`ajaxslim.js`, by
