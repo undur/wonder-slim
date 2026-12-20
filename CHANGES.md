@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **SQL is coloured in the console in development**
+  The SQL Cayenne logs (`cayenne-sql`, or `org.apache.cayenne.log.JdbcEventLogger` in Cayenne 4.1) is coloured on the
+  console in development, by the built-in console logger and by ERLoggingLogback's console: keywords and `?`
+  placeholders stand out, literals are marked, and bindings, row counts and timing are dimmed, an error red. Nothing to
+  configure, and never in deployment; the dev log endpoint and the admin's console keep plain lines.
+  `er.logging.console.highlightSQL=false` turns it off. A console set up by an app's own logback configuration isn't
+  coloured. (#224)
+
 - **Idiomorph 0.8.0 in Ajax**
   The `Ajax` framework's containers that morph (`morph="$true"`) use Idiomorph 0.8.0, as AjaxSlim's do, where they used
   0.7.4. It logs a warning in the browser's console when a morph meets duplicate ids.

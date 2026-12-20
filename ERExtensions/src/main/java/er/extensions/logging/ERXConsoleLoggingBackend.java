@@ -15,6 +15,9 @@ import java.util.ServiceLoader;
 import org.slf4j.ILoggerFactory;
 import org.slf4j.LoggerFactory;
 
+import er.extensions.ERXP;
+import er.extensions.appserver.ERXApplication;
+
 /**
  * Logging to the console without a logging module: when neither ERLoggingLogback nor ERLoggingReload4j (nor any other
  * {@link ERXLoggingBackend}) is on the classpath, slf4j logs through this, rather than discarding everything.
@@ -24,6 +27,9 @@ import org.slf4j.LoggerFactory;
  * {@code er.logging.pattern} (see {@link ERXConsoleLayout}) and written to {@code System.out} as it is at the time, so
  * they follow WebObjects' redirect to the {@code WOOutputPath} file. For files, appenders and the rest, add a logging
  * module.
+ *
+ * In development, the SQL Cayenne logs is coloured on the console (see {@link ERXSQLHighlighting}), unless
+ * {@code er.logging.console.highlightSQL} is false. Captured lines stay plain.
  *
  * Not listed in {@code META-INF/services}, so slf4j never finds it on its own and never has two providers to choose
  * between: {@link #activateIfNoBackend()} names it as slf4j's provider when there's no other backend, from
@@ -77,6 +83,11 @@ public final class ERXConsoleLoggingBackend implements ERXLoggingBackend {
 	private volatile int _generation;
 
 	private volatile ERXConsoleLayout _layout = ERXConsoleLayout.of( ERXLoggingConfiguration.DEFAULT_PATTERN );
+
+	/**
+	 * Whether SQL is coloured on the console: only once configured by an application in development
+	 */
+	volatile boolean _highlightSQL;
 
 	/**
 	 * Recent lines, null until capture is installed
@@ -158,6 +169,9 @@ public final class ERXConsoleLoggingBackend implements ERXLoggingBackend {
 
 		_levels = Map.copyOf( levels );
 		_layout = ERXConsoleLayout.of( ERXLoggingConfiguration.pattern( properties ) );
+
+		// Invoked from ERXApplication.main(), so development mode is decided. Deployed, the console is a log file.
+		_highlightSQL = ERXApplication.isDevelopmentModeSafe() && Boolean.parseBoolean( properties.getProperty( ERXP.LOGGING_CONSOLE_HIGHLIGHT_SQL.id(), "true" ) );
 		_generation++;
 	}
 
@@ -253,14 +267,18 @@ public final class ERXConsoleLoggingBackend implements ERXLoggingBackend {
 	}
 
 	/**
-	 * Writes a line to the console, and keeps it if capture is installed
+	 * Writes a line to the console, and keeps it if capture is installed. A line of SQL is coloured on the console, and
+	 * kept plain.
 	 */
 	void write( final String level, final String logger, final String message, final Throwable throwable ) {
-		final String line = _layout.format( new ERXConsoleLayout.Event( level, logger, message, Thread.currentThread().getName(), LocalDateTime.now() ), throwable );
+		final ERXConsoleLayout layout = _layout;
+		final ERXConsoleLayout.Event event = new ERXConsoleLayout.Event( level, logger, message, Thread.currentThread().getName(), LocalDateTime.now() );
+		final String line = layout.format( event, throwable );
+		final String shown = _highlightSQL && ERXSQLHighlighting.isSQLLogger( logger ) ? layout.format( new ERXConsoleLayout.Event( level, logger, ERXSQLHighlighting.highlight( message ), event.thread(), event.time() ), throwable ) : line;
 		final PrintStream out = System.out;
 
 		synchronized( this ) {
-			out.print( line );
+			out.print( shown );
 			out.flush();
 		}
 

@@ -67,6 +67,11 @@ public enum ERXP {
 	LOGGING_PATTERN( "er.logging.pattern" ),
 
 	/**
+	 * Whether the SQL Cayenne logs is coloured on the console in development, by the console logger or ERLoggingLogback's console (not one a logback configuration of its own sets up). Default true. Never coloured deployed.
+	 */
+	LOGGING_CONSOLE_HIGHLIGHT_SQL( "er.logging.console.highlightSQL" ),
+
+	/**
 	 * Whether a logged throwable that only wraps another (an {@code NSForwardException}, an {@code InvocationTargetException}) is printed as the throwable it wraps, with any logging backend. Default true.
 	 */
 	LOGGING_STACK_TRACE_UNWRAP( "er.logging.stackTrace.unwrap" ),

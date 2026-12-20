@@ -24,16 +24,18 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.PatternLayout;
-import ch.qos.logback.classic.encoder.PatternLayoutEncoder;
 import ch.qos.logback.classic.joran.JoranConfigurator;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Appender;
 import ch.qos.logback.core.AppenderBase;
 import ch.qos.logback.core.ConsoleAppender;
+import ch.qos.logback.core.encoder.LayoutWrappingEncoder;
 import ch.qos.logback.core.CoreConstants;
 import ch.qos.logback.core.joran.spi.JoranException;
 import ch.qos.logback.core.pattern.DynamicConverter;
 
+import er.extensions.ERXP;
+import er.extensions.appserver.ERXApplication;
 import er.extensions.logging.ERXLoggingBackend;
 import er.extensions.logging.ERXLoggingConfiguration;
 
@@ -91,7 +93,7 @@ public class ERXLogbackLoggingBackend implements ERXLoggingBackend {
 	public synchronized void configureDefault() {
 		context().reset();
 		root().setLevel( Level.INFO );
-		root().addAppender( console( ERXLoggingConfiguration.DEFAULT_PATTERN ) );
+		root().addAppender( console( ERXLoggingConfiguration.DEFAULT_PATTERN, false ) );
 		reattachCapture();
 	}
 
@@ -103,7 +105,9 @@ public class ERXLogbackLoggingBackend implements ERXLoggingBackend {
 
 		final Logger root = root();
 		root.setLevel( Level.INFO );
-		root.addAppender( console( ERXLoggingConfiguration.pattern( properties ) ) );
+		// Invoked from ERXApplication.main(), so development mode is decided. Deployed, the console is a log file.
+		final boolean highlightSQL = ERXApplication.isDevelopmentModeSafe() && Boolean.parseBoolean( properties.getProperty( ERXP.LOGGING_CONSOLE_HIGHLIGHT_SQL.id(), "true" ) );
+		root.addAppender( console( ERXLoggingConfiguration.pattern( properties ), highlightSQL ) );
 
 		// 1 and 2: the legacy levels and the neutral ones
 		setLevels( ERXLoggingConfiguration.belowNativeConfiguration( properties, true ) );
@@ -244,12 +248,28 @@ public class ERXLogbackLoggingBackend implements ERXLoggingBackend {
 		}
 	}
 
-	private static Appender<ILoggingEvent> console( final String pattern ) {
+	/**
+	 * @return The console output, in the given layout, with the SQL Cayenne logs coloured if asked to: only here, so
+	 *         captured lines stay plain
+	 */
+	private static Appender<ILoggingEvent> console( final String pattern, final boolean highlightSQL ) {
 		registerThrowableConverter();
 
-		final PatternLayoutEncoder encoder = new PatternLayoutEncoder();
+		final PatternLayout layout = new PatternLayout();
+		layout.setContext( context() );
+		layout.setPattern( withThrowable( logbackPattern( pattern ) ) );
+
+		if( highlightSQL ) {
+			for( final String word : List.of( "m", "msg", "message" ) ) {
+				layout.getInstanceConverterMap().put( word, ERXSQLMessageConverter::new );
+			}
+		}
+
+		layout.start();
+
+		final LayoutWrappingEncoder<ILoggingEvent> encoder = new LayoutWrappingEncoder<>();
 		encoder.setContext( context() );
-		encoder.setPattern( withThrowable( logbackPattern( pattern ) ) );
+		encoder.setLayout( layout );
 		encoder.start();
 
 		final ConsoleAppender<ILoggingEvent> console = new ConsoleAppender<>();

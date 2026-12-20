@@ -186,4 +186,30 @@ public class ERXLogbackLoggingBackendTest {
 
 		assertTrue( output.startsWith( "Failed" + System.lineSeparator() + "java.lang.IllegalStateException: EXPECTED-IN-TEST" ), output );
 	}
+
+	@Test
+	public void theSQLConverterColoursOnlyCayennesSQL() {
+		final ch.qos.logback.classic.PatternLayout layout = new ch.qos.logback.classic.PatternLayout();
+		layout.setContext( (LoggerContext)LoggerFactory.getILoggerFactory() );
+		layout.setPattern( "%m" );
+		layout.getInstanceConverterMap().put( "m", ERXSQLMessageConverter::new );
+		layout.start();
+
+		final String sql = layout.doLayout( new ch.qos.logback.classic.spi.LoggingEvent( "x", logger( "cayenne-sql" ), Level.INFO, "SELECT t0.id FROM artist t0 selected:0 time_ms:1", null, null ) );
+		assertTrue( sql.startsWith( "\u001b[1;34mSELECT\u001b[0m t0.id" ), sql );
+
+		final String other = layout.doLayout( new ch.qos.logback.classic.spi.LoggingEvent( "x", logger( "test.sql.other" ), Level.INFO, "SELECT is just a word here", null, null ) );
+		assertEquals( "SELECT is just a word here", other );
+	}
+
+	@Test
+	public void capturedSQLStaysPlain() {
+		_backend.installCapture();
+		_backend.configure();
+
+		logger( "cayenne-sql" ).warn( "SELECT t0.id FROM capture_test t0 selected:0 time_ms:1" );
+
+		final String captured = _backend.capturedLines( "capture_test", 0 ).getFirst();
+		assertTrue( captured.endsWith( "cayenne-sql - SELECT t0.id FROM capture_test t0 selected:0 time_ms:1" ), captured );
+	}
 }
